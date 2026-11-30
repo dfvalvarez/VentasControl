@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:3000
+@token = REEMPLAZA_POR_EL_TOKEN_DE_TU_LOGIN
+
+### Listado paginado (requiere JWT)
+GET {{baseUrl}}/productos/back?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Buscar por nombre o descripción, precio ascendente
+GET {{baseUrl}}/productos/back?q=agua&sort=asc&page=1&limit=5
+Authorization: Bearer {{token}}
+
+### Precio descendente
+GET {{baseUrl}}/productos/back?sort=desc&sortBy=precio&page=1&limit=5
+Authorization: Bearer {{token}}
+
+### Combinar categoría y estado activo (ajusta el ID de categoría)
+GET {{baseUrl}}/productos/back?categoriaId=2&estado=true&sortBy=nombre&sort=ASC
+Authorization: Bearer {{token}}
+
+### Validación: debe responder 400
+GET {{baseUrl}}/productos/back?page=0&limit=500
+Authorization: Bearer {{token}}

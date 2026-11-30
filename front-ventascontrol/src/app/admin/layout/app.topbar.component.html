@@ -1,0 +1,20 @@
+<div class="layout-topbar">
+  <button #menubutton type="button" class="p-link layout-menu-button layout-topbar-button"
+    aria-label="Mostrar u ocultar menú" (click)="layoutService.onMenuToggle()">
+    <i class="pi pi-bars" aria-hidden="true"></i>
+  </button>
+  <div class="topbar-context"><span class="topbar-kicker">VentasControl</span><span class="topbar-section">{{ seccionActual }}</span></div>
+  <button #topbarmenubutton type="button" class="p-link layout-topbar-menu-button layout-topbar-button"
+    aria-label="Opciones de usuario" (click)="layoutService.showProfileSidebar()">
+    <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+  </button>
+  <div #topbarmenu class="layout-topbar-menu"
+    [ngClass]="{'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible}">
+    <button type="button" class="p-link layout-topbar-button" routerLink="/admin/perfil" aria-label="Mi cuenta">
+      <i class="pi pi-user" aria-hidden="true"></i><span>Mi cuenta</span>
+    </button>
+    <button type="button" class="p-link layout-topbar-button topbar-exit" (click)="cerrarSesion()" aria-label="Salir, cerrar sesión">
+      <i class="pi pi-sign-out" aria-hidden="true"></i><span>Salir</span>
+    </button>
+  </div>
+</div>

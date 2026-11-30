@@ -1,0 +1,25 @@
+# Historiales anteriores conservados solo en esta máquina
+.git-backups/
+
+# Dependencias y archivos generados
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+**/out-tsc/
+**/tmp/
+*.log
+*.tsbuildinfo
+
+# Credenciales locales; los ejemplos sí se publican
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+**/.aws/
+**/*.pem
+**/*.key
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

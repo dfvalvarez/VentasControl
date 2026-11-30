@@ -1,0 +1,53 @@
+<main class="auth-screen">
+  <div class="auth-shell">
+    <aside class="auth-brand-panel" aria-label="VentasControl, gestión comercial">
+      <div class="auth-brand-heading"><span class="brand-mark" aria-hidden="true">VC</span><span>GESTIÓN COMERCIAL</span></div>
+      <div class="auth-brand-title"><span>Ventas</span><span>Control<span class="brand-dot">.</span></span></div>
+      <div class="auth-brand-meta"><span class="brand-rule"></span><p>El registro de tu negocio,<br>en un solo lugar.</p></div>
+    </aside>
+    <section class="auth-card">
+      <header class="auth-heading"><span class="section-eyebrow">TU ESPACIO DE TRABAJO</span><h1>Crear cuenta</h1><p>Completa tus datos para registrarte.</p></header>
+      <section *ngIf="registrado" role="status" class="text-center">
+          <i class="pi pi-check-circle text-green-500 text-4xl" aria-hidden="true"></i>
+          <p>Tu cuenta se creó correctamente. Ya puedes iniciar sesión.</p>
+        </section>
+      <form *ngIf="!registrado" [formGroup]="registerForm" (ngSubmit)="funRegistrar()">
+          <div class="auth-field">
+            <label for="nombre">Nombre</label>
+            <input pInputText id="nombre" type="text" formControlName="nombre" autocomplete="name" maxlength="100" />
+            <small class="auth-error" *ngIf="registerForm.controls.nombre.touched && registerForm.controls.nombre.invalid">
+              Ingresa tu nombre, de máximo 100 caracteres.
+            </small>
+          </div>
+          <div class="auth-field">
+            <label for="email">Correo electrónico</label>
+            <input pInputText id="email" type="email" formControlName="email" autocomplete="email" placeholder="correo@ejemplo.com" />
+            <small class="auth-error" *ngIf="registerForm.controls.email.touched && registerForm.controls.email.invalid">
+              Ingresa un correo electrónico válido.
+            </small>
+          </div>
+          <div class="auth-field">
+            <label for="password">Contraseña</label>
+            <p-password inputId="password" formControlName="password" autocomplete="new-password"
+              [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"></p-password>
+            <small class="auth-error" *ngIf="registerForm.controls.password.touched && registerForm.controls.password.invalid">
+              La contraseña debe tener entre 6 y 25 caracteres.
+            </small>
+          </div>
+          <div class="auth-field">
+            <label for="confirmPassword">Confirmar contraseña</label>
+            <p-password inputId="confirmPassword" formControlName="confirmPassword" autocomplete="new-password"
+              [feedback]="false" [toggleMask]="true" styleClass="w-full" inputStyleClass="w-full"></p-password>
+            <small class="auth-error" *ngIf="registerForm.controls.confirmPassword.touched &&
+              (registerForm.controls.confirmPassword.invalid || registerForm.hasError('passwordsDistintas'))">
+              Las contraseñas deben coincidir.
+            </small>
+          </div>
+          <p *ngIf="error" class="auth-error mb-3" role="alert">{{ error }}</p>
+          <button pButton type="submit" class="w-full" [label]="enviando ? 'Creando cuenta…' : 'Crear cuenta'"
+            [loading]="enviando" [disabled]="registerForm.invalid || enviando"></button>
+        </form>
+      <p class="auth-links">¿Ya tienes cuenta? <a routerLink="/auth/login">Iniciar sesión</a></p>
+    </section>
+  </div>
+</main>

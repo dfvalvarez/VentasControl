@@ -1,0 +1,126 @@
+<section class="card">
+  <h1 class="text-2xl mb-2">Productos</h1>
+  <p class="text-600 mb-4">Administra los precios y las existencias de tu negocio.</p>
+  <p-toolbar styleClass="mb-4">
+    <ng-template pTemplate="left">
+      <button pButton type="button" label="Nuevo producto" icon="pi pi-plus" class="product-create"
+        (click)="openNew()" [disabled]="cargando || cargandoCategorias || ocupado || !categorias.length"></button>
+    </ng-template>
+    <ng-template pTemplate="right">
+      <button pButton type="button" label="Exportar CSV" icon="pi pi-download" class="p-button-outlined"
+        (click)="exportarCSV()" [loading]="exportando" [disabled]="cargando || ocupado || !total"></button>
+    </ng-template>
+  </p-toolbar>
+
+  <p-message *ngIf="mensaje" severity="success" [text]="mensaje" styleClass="w-full mb-3" role="status"></p-message>
+  <p-message *ngIf="!cargandoCategorias && !errorCategorias && !categorias.length" severity="info"
+    text="Crea primero una categoría para registrar productos." styleClass="w-full mb-3"></p-message>
+  <a *ngIf="!cargandoCategorias && !errorCategorias && !categorias.length" routerLink="/admin/inventario/categoria" class="inline-block mb-3">Ir a categorías</a>
+  <p-message *ngIf="errorCategorias" severity="error" [text]="errorCategorias" styleClass="w-full mb-3" role="alert"></p-message>
+  <p-message *ngIf="error" severity="error" [text]="error" styleClass="w-full mb-3" role="alert"></p-message>
+
+  <p-table #tabla [value]="productos" dataKey="id" [loading]="cargando" [paginator]="true"
+    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="cargarPagina($event)"
+    [first]="first" [rows]="rows" [totalRecords]="total" [rowsPerPageOptions]="[5, 10, 20]" [rowHover]="true"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos"
+    responsiveLayout="scroll" [tableStyle]="{'min-width': '58rem'}" [sortField]="sortField" [sortOrder]="sortOrder">
+    <ng-template pTemplate="caption">
+      <div class="flex flex-wrap align-items-center gap-3">
+        <span class="p-input-icon-left"><i class="pi pi-search" aria-hidden="true"></i>
+          <input pInputText type="search" placeholder="Buscar producto" aria-label="Buscar producto" maxlength="150"
+            [value]="q" (input)="buscar($event)" [disabled]="ocupado" />
+        </span>
+        <p-dropdown [options]="categorias" optionLabel="nombre" optionValue="id" [(ngModel)]="categoriaFiltro"
+          placeholder="Todas las categorías" ariaLabel="Filtrar por categoría" [showClear]="true" [filter]="true"
+          filterBy="nombre" appendTo="body" [disabled]="ocupado || cargandoCategorias" (onChange)="aplicarFiltros()"></p-dropdown>
+        <p-dropdown [options]="estados" optionLabel="label" optionValue="value" [(ngModel)]="estadoFiltro"
+          ariaLabel="Filtrar por estado" appendTo="body" [disabled]="ocupado" (onChange)="aplicarFiltros()"></p-dropdown>
+        <button pButton type="button" label="Actualizar" icon="pi pi-refresh" class="p-button-outlined ml-auto"
+          (click)="actualizar()" [disabled]="cargando || ocupado"></button>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header"><tr>
+      <th pSortableColumn="id" style="width: 5rem">ID <p-sortIcon field="id"></p-sortIcon></th>
+      <th pSortableColumn="nombre">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
+      <th>Imagen</th>
+      <th pSortableColumn="precio">Precio <p-sortIcon field="precio"></p-sortIcon></th>
+      <th pSortableColumn="categoria.nombre">Categoría <p-sortIcon field="categoria.nombre"></p-sortIcon></th>
+      <th pSortableColumn="stock">Stock <p-sortIcon field="stock"></p-sortIcon></th>
+      <th pSortableColumn="estado">Estado <p-sortIcon field="estado"></p-sortIcon></th><th style="width: 9rem">Acciones</th>
+    </tr></ng-template>
+    <ng-template pTemplate="body" let-producto><tr>
+      <td>{{ producto.id }}</td>
+      <td><span class="font-semibold">{{ producto.nombre }}</span><small *ngIf="producto.descripcion" class="block text-600 mt-1 descripcion">{{ producto.descripcion }}</small></td>
+      <td>
+        <img *ngIf="producto.image && !imagenesFallidas.has(producto.image); else sinImagen" [src]="producto.image"
+          [alt]="producto.nombre" class="producto-imagen" loading="lazy" referrerpolicy="no-referrer" (error)="marcarImagenFallida(producto.image)" />
+        <ng-template #sinImagen><span class="sin-imagen" role="img" aria-label="Sin imagen"><i class="pi pi-box text-2xl" aria-hidden="true"></i><small>Sin imagen</small></span></ng-template>
+      </td>
+      <td class="white-space-nowrap">{{ producto.precio | currency:'USD':'symbol':'1.2-2' }}</td>
+      <td>{{ producto.categoria?.nombre || 'Sin categoría' }}</td>
+      <td><p-tag [value]="producto.stock.toString()" [severity]="stockSeverity(producto.stock)"></p-tag></td>
+      <td><p-tag [value]="producto.estado ? 'Activo' : 'Inactivo'" [severity]="producto.estado ? 'success' : 'danger'"></p-tag></td>
+      <td><div class="flex gap-2">
+        <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-success p-button-outlined"
+          title="Editar producto" [attr.aria-label]="'Editar ' + producto.nombre" (click)="editProduct(producto)" [disabled]="cargando || ocupado"></button>
+        <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-outlined"
+          title="Eliminar producto" [attr.aria-label]="'Eliminar ' + producto.nombre" (click)="deleteProduct(producto)"
+          [loading]="eliminandoId === producto.id" [disabled]="cargando || ocupado"></button>
+      </div></td>
+    </tr></ng-template>
+    <ng-template pTemplate="emptymessage"><tr><td colspan="8" class="text-center py-5">
+      {{ error ? 'No se pudieron cargar los productos.' : 'No hay productos para mostrar.' }}
+    </td></tr></ng-template>
+  </p-table>
+</section>
+
+<p-dialog [header]="producto_id === -1 ? 'Nuevo producto' : 'Editar producto'" [(visible)]="visible"
+  [modal]="true" [draggable]="false" [resizable]="false" [closable]="!guardando" [closeOnEscape]="!guardando"
+  [style]="{width: '40rem', maxWidth: '95vw'}" appendTo="body">
+  <form id="producto-form" [formGroup]="productoForm" (ngSubmit)="guardarProducto()" class="p-fluid pt-2">
+    <div class="field"><label for="producto-nombre">Nombre *</label>
+      <input pInputText id="producto-nombre" formControlName="nombre" maxlength="150" required />
+      <small class="text-red-600 block mt-2" *ngIf="productoForm.controls.nombre.touched && productoForm.controls.nombre.invalid">Ingresa un nombre de hasta 150 caracteres.</small>
+    </div>
+    <div class="field"><label for="producto-descripcion">Descripción (opcional)</label>
+      <textarea pInputTextarea id="producto-descripcion" formControlName="descripcion" rows="3"></textarea>
+    </div>
+    <div class="field">
+      <label for="producto-image">URL de imagen (opcional)</label>
+      <input pInputText id="producto-image" formControlName="image" type="url" maxlength="250" placeholder="https://ejemplo.com/producto.jpg" />
+      <small class="text-red-600 block mt-2" *ngIf="productoForm.controls.image.touched && productoForm.controls.image.invalid">Ingresa una URL HTTP o HTTPS de hasta 250 caracteres.</small>
+      <img *ngIf="productoForm.controls.image.value && productoForm.controls.image.valid && !imagenesFallidas.has(productoForm.controls.image.value)"
+        [src]="productoForm.controls.image.value" alt="Vista previa del producto" class="producto-imagen mt-3" referrerpolicy="no-referrer"
+        (error)="marcarImagenFallida(productoForm.controls.image.value)" />
+      <small *ngIf="productoForm.controls.image.value && imagenesFallidas.has(productoForm.controls.image.value)" class="block text-600 mt-2">No se pudo cargar la imagen. Comprueba que el enlace sea correcto.</small>
+    </div>
+    <div class="field flex align-items-center gap-2">
+      <p-checkbox inputId="producto-estado" formControlName="estado" [binary]="true"></p-checkbox>
+      <label for="producto-estado" class="mb-0">Producto activo</label>
+    </div>
+    <div class="grid">
+      <div class="field col-12 sm:col-6"><label for="producto-precio">Precio (USD) *</label>
+        <input pInputText id="producto-precio" type="number" formControlName="precio" min="0" max="99999999.99" step="0.01" required />
+        <small class="text-red-600 block mt-2" *ngIf="productoForm.controls.precio.touched && productoForm.controls.precio.invalid">Usa un precio entre 0 y 99 999 999,99 con máximo dos decimales.</small>
+      </div>
+      <div class="field col-12 sm:col-6"><label for="producto-stock">Stock *</label>
+        <input pInputText id="producto-stock" type="number" formControlName="stock" min="0" max="2147483647" step="1" required />
+        <small class="text-red-600 block mt-2" *ngIf="productoForm.controls.stock.touched && productoForm.controls.stock.invalid">El stock debe ser un número entero desde 0.</small>
+      </div>
+    </div>
+    <div class="field"><label for="producto-categoria">Categoría *</label>
+      <p-dropdown inputId="producto-categoria" formControlName="categoriaId" [options]="categorias" optionLabel="nombre" optionValue="id"
+        placeholder="Selecciona una categoría" [filter]="true" filterBy="nombre" appendTo="body" styleClass="w-full"></p-dropdown>
+      <small class="text-red-600 block mt-2" *ngIf="productoForm.controls.categoriaId.touched && productoForm.controls.categoriaId.invalid">Selecciona una categoría.</small>
+    </div>
+    <p-message *ngIf="errorFormulario" severity="error" [text]="errorFormulario" styleClass="w-full" role="alert"></p-message>
+  </form>
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="visible = false" [disabled]="guardando"></button>
+    <button pButton type="submit" form="producto-form" label="Guardar" icon="pi pi-check" [loading]="guardando" [disabled]="productoForm.invalid || guardando"></button>
+  </ng-template>
+</p-dialog>
+
+
+
+

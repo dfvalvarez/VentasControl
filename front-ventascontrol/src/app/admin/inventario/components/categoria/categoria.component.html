@@ -1,0 +1,91 @@
+<section class="card">
+  <div class="flex flex-column sm:flex-row sm:align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="text-2xl mb-2">Categorías</h1>
+      <p class="text-600 m-0">Organiza los productos de tu negocio.</p>
+    </div>
+    <button pButton type="button" label="Nueva categoría" icon="pi pi-plus" (click)="mostrarDialog()" [disabled]="cargando || ocupado"></button>
+  </div>
+
+  <p-message *ngIf="mensaje" severity="success" [text]="mensaje" styleClass="w-full mb-3" role="status"></p-message>
+  <div *ngIf="error" role="alert" class="mb-3">
+    <p-message severity="error" [text]="error" styleClass="w-full mb-2"></p-message>
+    <button pButton type="button" label="Reintentar" icon="pi pi-refresh" class="p-button-text"
+      (click)="getCategorias()" [disabled]="cargando || ocupado"></button>
+  </div>
+
+  <p-table #tabla [value]="categorias" dataKey="id" [loading]="cargando" [paginator]="true" [rows]="10"
+    [rowsPerPageOptions]="[5, 10, 20]" [globalFilterFields]="['nombre', 'descripcion']"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} categorías"
+    responsiveLayout="scroll" [tableStyle]="{'min-width': '32rem'}" sortField="id" [sortOrder]="1">
+    <ng-template pTemplate="caption">
+      <div class="flex flex-column sm:flex-row justify-content-between gap-3">
+        <span class="p-input-icon-left">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input pInputText type="search" placeholder="Buscar categoría" aria-label="Buscar categoría"
+            (input)="filtrar(tabla, $event)" />
+        </span>
+        <button pButton type="button" label="Actualizar" icon="pi pi-refresh" class="p-button-outlined"
+          (click)="getCategorias()" [disabled]="cargando || ocupado"></button>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="id" style="width: 6rem">ID <p-sortIcon field="id"></p-sortIcon></th>
+        <th pSortableColumn="nombre">Nombre <p-sortIcon field="nombre"></p-sortIcon></th>
+        <th>Descripción</th><th style="width: 9rem">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-categoria>
+      <tr>
+        <td>{{ categoria.id }}</td>
+        <td>{{ categoria.nombre }}</td>
+        <td class="descripcion">{{ categoria.descripcion || 'Sin descripción' }}</td>
+        <td>
+          <div class="flex gap-2">
+            <button pButton type="button" icon="pi pi-pencil" class="p-button-rounded p-button-success p-button-outlined"
+              title="Editar categoría" [attr.aria-label]="'Editar ' + categoria.nombre"
+              (click)="editarCategoria(categoria)" [disabled]="cargando || ocupado"></button>
+            <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-outlined"
+              title="Eliminar categoría" [attr.aria-label]="'Eliminar ' + categoria.nombre"
+              (click)="eliminarCategoria(categoria)" [loading]="eliminandoId === categoria.id" [disabled]="cargando || ocupado"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="4" class="text-center py-5">
+        {{ error ? 'No se pudieron cargar las categorías.' : 'No hay categorías para mostrar.' }}
+      </td></tr>
+    </ng-template>
+  </p-table>
+</section>
+
+<p-dialog [header]="categoria_id === -1 ? 'Nueva categoría' : 'Editar categoría'" [(visible)]="visible" [modal]="true" [draggable]="false" [resizable]="false"
+  [closable]="!guardando" [closeOnEscape]="!guardando" [style]="{width: '36rem', maxWidth: '95vw'}" appendTo="body">
+  <form id="categoria-form" [formGroup]="categoriaForm" (ngSubmit)="guardarCategoria()" class="p-fluid pt-2">
+    <div class="field">
+      <label for="categoria-nombre">Nombre <span aria-hidden="true">*</span></label>
+      <input pInputText id="categoria-nombre" formControlName="nombre" maxlength="100" required
+        aria-describedby="categoria-nombre-error"
+        [class.ng-invalid]="categoriaForm.controls.nombre.touched && categoriaForm.controls.nombre.invalid"
+        [class.ng-dirty]="categoriaForm.controls.nombre.touched" />
+      <small id="categoria-nombre-error" class="text-red-600 block mt-2"
+        *ngIf="categoriaForm.controls.nombre.touched && categoriaForm.controls.nombre.invalid">
+        Ingresa un nombre de hasta 100 caracteres; no puede contener solo espacios.
+      </small>
+    </div>
+    <div class="field">
+      <label for="categoria-descripcion">Descripción (opcional)</label>
+      <textarea pInputTextarea id="categoria-descripcion" formControlName="descripcion" rows="4"></textarea>
+    </div>
+    <p-message *ngIf="errorFormulario" severity="error" [text]="errorFormulario" styleClass="w-full" role="alert"></p-message>
+  </form>
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancelar" icon="pi pi-times" class="p-button-text"
+      (click)="visible = false" [disabled]="guardando"></button>
+    <button pButton type="submit" form="categoria-form" label="Guardar" icon="pi pi-check"
+      [loading]="guardando" [disabled]="categoriaForm.invalid || guardando"></button>
+  </ng-template>
+</p-dialog>
+

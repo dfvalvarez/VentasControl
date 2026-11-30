@@ -1,0 +1,15 @@
+<header>
+  <h1>VentasControl</h1>
+  <nav aria-label="Administración">
+    <a routerLink="/admin/perfil" routerLinkActive="activo">Perfil</a>
+    <a routerLink="/admin/inventario/categoria" routerLinkActive="activo">Categorías</a>
+    <a routerLink="/admin/inventario/producto" routerLinkActive="activo">Productos</a>
+    <a routerLink="/admin/ventas/lista-ventas" routerLinkActive="activo">Ventas</a>
+    <a routerLink="/admin/ventas/nueva-venta" routerLinkActive="activo">Nueva venta</a>
+    <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>
+

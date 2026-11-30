@@ -1,0 +1,7 @@
+:host { display: block; }
+
+.auth-recovery:disabled {
+  color: var(--text-color-secondary);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
