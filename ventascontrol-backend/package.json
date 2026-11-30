@@ -4,7 +4,7 @@
   "description": "VentasControl - Backend NestJS + TypeORM + PostgreSQL",
   "scripts": {
     "start:dev": "cross-env NODE_ENV=development nest start --watch",
-    "start:prod": "cross-env NODE_ENV=production node dist/main",
+    "start:prod": "cross-env NODE_ENV=production node dist/src/main.js",
     "build": "nest build",
 
     "typeorm": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d ./typeorm.config.ts",

@@ -1,10 +1,16 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
+
+@Component({ standalone: true, template: '<p>Pantalla de prueba</p>' })
+class PantallaPruebaComponent {}
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
+      providers: [provideRouter([{ path: 'prueba', component: PantallaPruebaComponent }])],
     }).compileComponents();
   });
 
@@ -14,16 +20,12 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'front-ventascontrol' title`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('front-ventascontrol');
-  });
-
-  it('should render title', () => {
+  it('muestra la pantalla de la ruta dentro del layout principal', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/prueba');
+    fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, front-ventascontrol');
+    expect(compiled.textContent).toContain('Pantalla de prueba');
   });
 });
